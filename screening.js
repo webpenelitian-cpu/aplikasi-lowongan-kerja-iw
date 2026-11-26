@@ -40,6 +40,11 @@
 
   // Ciri pribadi yang tidak boleh menjadi dasar seleksi tanpa alasan pekerjaan yang sah.
   const PROTECTED = /\b(jenis kelamin|gender|pria|wanita|laki-laki|perempuan|agama|islam|kristen|katolik|hindu|buddha|konghucu|suku|etnis|ras|status (pernikahan|perkawinan)|menikah|lajang|usia|umur|penampilan menarik|golongan darah|tinggi badan|berat badan)\b/i;
+  // Domisili pelamar bukan syarat kerja: tidak pernah menjadi kriteria lokasi, dan diperingatkan bila ditulis sebagai syarat.
+  const DOMISILI = /\b(?:ber)?domisili\b/i;
+  // Bentuk samaran yang sering menggantikan kata usia, status, penampilan, atau domisili. Hanya dipakai untuk peringatan,
+  // tidak untuk membuang baris di parseKetentuan, agar syarat sah di baris yang sama (misalnya jenjang) tetap terbaca.
+  const SAMARAN = /\b(?:berpenampilan menarik|good[ -]?looking|(?:ber)?domisili|fresh graduate|belum menikah|single(?=\s*(?:[,.;/)]|$|dan\b|atau\b))|(?:maks(?:imal|imum)?|max(?:imal)?)\.?\s*(?:1[5-9]|[2-5]\d|6[0-5])\s*(?:tahun|thn)\b)/i;
 
   const normalize = s => String(s || '')
     .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -276,7 +281,7 @@
     keahlian: { items: '', wajib: true, bobot: 25 },
     nilaiTambah: { items: '', bobot: 5 },
     sertifikasi: { items: '', wajib: false, bobot: 5 },
-    lokasi: { items: '', wajib: false, bobot: 5 },
+    lokasi: { items: '', wajib: false, bobot: 0 }, // aktif hanya bila HR mengisinya; dicocokkan dengan seluruh teks CV, termasuk alamat
     tambahan: [],
     ambang: 70,
   });
@@ -404,7 +409,7 @@
   const DAFTAR_KETENTUAN = [
     [/\b(?:jurusan|program studi|prodi)\b\s*:?\s*(.+)$/i, 'jurusan'],
     [/\b(?:sertifikat|sertifikasi)\b\s*:?\s*(.+)$/i, 'sertifikasi'],
-    [/\b(?:domisili|berdomisili|penempatan|lokasi)\b\s*:?\s*(.+)$/i, 'lokasi'],
+    [/\b(?:penempatan|lokasi)\b\s*:?\s*(.+)$/i, 'lokasi'], // domisili pelamar bukan syarat lokasi kerja
     [/\b(?:menguasai|mahir|keahlian|kemampuan|skills?|memahami|familiar dengan)\b\s*:?\s*(.+)$/i, 'keahlian'],
   ];
 
@@ -418,12 +423,22 @@
         (m = /(\d{1,2})\s*\+?\s*(?:tahun|thn|years?)\s*(?:pengalaman|experience)/i.exec(line))) out.tahun = m[1];
   }
 
+  // Klausa (dipisah koma) yang memuat domisili dicatat sebagai diabaikan; sisa baris tetap dibaca, misalnya jenjang atau penempatan.
+  function pisahDomisili(line, out) {
+    if (!DOMISILI.test(line)) return line;
+    const klausa = line.split(','), dom = klausa.filter(k => DOMISILI.test(k));
+    out.diabaikan.push(dom.map(k => k.trim()).join(', '));
+    return klausa.filter(k => !DOMISILI.test(k)).join(',').trim();
+  }
+
   function bacaBarisKetentuan(line, out, push) {
     if (PROTECTED.test(line)) { out.diabaikan.push(line); return; }
+    line = pisahDomisili(line, out);
+    if (!line) return;
     const tambah = /\b(nilai tambah|diutamakan|lebih disukai)\b\s*:?\s*(.+)$/i.exec(line);
     if (tambah) { push(out.nilaiTambah, splitItems(tambah[2])); return; }
     bacaAngkaKetentuan(line, out);
-    DAFTAR_KETENTUAN.forEach(([re, kunci]) => { const m = re.exec(line); if (m) push(out[kunci], splitItems(m[1])); });
+    DAFTAR_KETENTUAN.forEach(([re, kunci]) => { const m = re.exec(line); if (m) push(out[kunci], splitItems(m[1]).filter(i => !DOMISILI.test(i))); });
   }
 
   function parseKetentuan(input) {
@@ -434,7 +449,7 @@
   }
 
   const findProtected = s => {
-    const m = PROTECTED.exec(String(s || ''));
+    const t = String(s || ''), m = PROTECTED.exec(t) || SAMARAN.exec(t);
     return m ? m[0] : null;
   };
 

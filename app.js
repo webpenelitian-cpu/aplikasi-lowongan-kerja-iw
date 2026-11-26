@@ -27,7 +27,7 @@
     { k: 'keahlian', label: 'Keahlian', type: 'items', sub: 'items', wajib: true, hint: 'Pisahkan dengan koma. Bila wajib, semuanya harus ada. Pakai garis miring untuk pilihan setara, misalnya Excel / Spreadsheet.', ph: 'AutoCAD, Microsoft Excel' },
     { k: 'nilaiTambah', label: 'Nilai tambah', type: 'items', sub: 'items', wajib: false, hint: 'Menambah skor, tidak menggugurkan.', ph: 'Primavera, Bahasa Inggris' },
     { k: 'sertifikasi', label: 'Sertifikasi', type: 'items', sub: 'items', wajib: true, hint: 'Pisahkan dengan koma. Cukup cocok satu.', ph: 'SKA, SKK, PMP' },
-    { k: 'lokasi', label: 'Lokasi', type: 'items', sub: 'items', wajib: true, hint: 'Pisahkan dengan koma. Cukup cocok satu.', ph: 'Jakarta, Bekasi' },
+    { k: 'lokasi', label: 'Lokasi', type: 'items', sub: 'items', wajib: true, hint: 'Biarkan kosong kecuali penempatan memang mensyaratkannya. Dicocokkan dengan seluruh teks CV, termasuk alamat, sehingga bisa menilai domisili pelamar. Bobot bawaan 0.', ph: 'Jakarta, Bekasi' },
   ];
 
   let db = { lowongan: [], kandidat: [] };
@@ -372,15 +372,21 @@
         <div id="criteria">${FIELDS.map(f => fieldHtml(l, f))}${c.tambahan.map(customHtml)}
           <div class="field"><label for="f-ambang">Ambang skor lolos</label><input id="f-ambang" type="number" min="0" max="100" value="${c.ambang}" data-root="ambang"><span class="hint">Skor sampai 20 poin di bawah ambang masuk Pertimbangkan.</span></div></div>
         <button type="button" class="ghost start" data-act="custom-add">Tambah ketentuan lain</button>
-        <p id="warn" class="warn" hidden></p>
+        <p id="warn" class="warn" role="status" hidden></p>
       </section></div>`;
   }
+
+  // Ciri pribadi (termasuk bentuk samaran) di semua kolom yang dibaca pelamar atau dipakai screening; hanya peringatan.
+  const ciriPribadiLowongan = l => {
+    const c = l.criteria;
+    return [l.judul, l.tentang, l.deskripsi, l.persyaratan, l.kompensasi, c.jurusan.items, c.keahlian.items, c.nilaiTambah.items, c.sertifikasi.items, c.lokasi.items]
+      .concat(c.tambahan.map(t => `${t.label} ${t.kata}`)).map(S.findProtected).find(Boolean) || null;
+  };
 
   function updateWarning(l) {
     const box = $('warn');
     if (!box) return;
-    const c = l.criteria;
-    const hit = [l.persyaratan, c.keahlian.items, c.nilaiTambah.items, c.sertifikasi.items].concat(c.tambahan.map(t => `${t.label} ${t.kata}`)).map(S.findProtected).find(Boolean);
+    const hit = ciriPribadiLowongan(l);
     box.hidden = !hit;
     if (hit) box.textContent = `Ketentuan memuat "${hit}". Menyaring pelamar berdasarkan ciri pribadi berisiko diskriminatif, kecuali memang disyaratkan pekerjaannya. Tinjau lagi sebelum dipakai.`;
   }
@@ -574,7 +580,7 @@
       ['Persyaratan dan deskripsi pekerjaan terisi', !!(l.persyaratan && l.deskripsi)],
       ['Gambaran perusahaan tersedia untuk pelamar', !!l.tentang],
       ['Ketentuan screening terisi', adaKriteria],
-      ['Tidak ada syarat ciri pribadi', !S.findProtected(l.persyaratan)],
+      ['Tidak ada syarat ciri pribadi', !ciriPribadiLowongan(l)],
       ['Tiap tahap punya keterangan untuk pelamar', l.tahapan.length > 0 && l.tahapan.every(t => t.keterangan)],
       ['Tanggal hapus data ditetapkan', !!l.hapusPada],
     ];
@@ -766,6 +772,7 @@
           <div class="field"><label for="p-jabatan">Jabatan PIC</label><input id="p-jabatan" type="text" maxlength="100" value="${l.picJabatan}" placeholder="Contoh: HR Manager" data-l="picJabatan"></div>
         </fieldset>
         <div class="opts"><label><input type="checkbox" data-a="tampilkanNama"${o.tampilkanNama ? ' checked' : ''}> Tampilkan nama peserta yang tidak lolos</label></div>
+        <p id="ann-nama-warn" class="warn" role="status" hidden></p>
         <span class="hint">Secara bawaan peserta yang tidak lolos hanya tampil dengan nomor peserta, untuk menjaga privasi.</span>
         <span class="hint">Pada keputusan akhir, kabari peserta terpilih lebih dulu. Peserta lain dikabari dan diberi ucapan terima kasih setelah penawaran diterima, supaya masih ada cadangan bila penawaran ditolak.</span>
         <div class="inline">${cloudOn ? html`<button type="button" data-act="publish">Terbitkan ke portal</button>` : ''}<button type="button" class="${cloudOn ? 'ghost' : ''}" data-act="print">Cetak atau simpan PDF</button><button type="button" class="ghost" data-act="copy-ann">Salin teks</button></div>
@@ -774,6 +781,13 @@
       </section>
       <div class="stack"><p id="ann-warn" class="warn noprint" hidden></p><article id="announce" class="announce"></article>
       <section id="personal" class="panel noprint"></section></div></div>`;
+  }
+
+  // Opsi nama tidak dihapus; saat dinyalakan, HR diingatkan bahwa ini membuka data pribadi (UU PDP).
+  function peringatanNama(o) {
+    const wn = $('ann-nama-warn');
+    wn.hidden = !o.tampilkanNama;
+    if (o.tampilkanNama) wn.textContent = 'Nama peserta yang tidak lolos akan tampil di pengumuman yang dicetak atau disalin (portal tetap hanya nomor peserta). Menurut UU PDP, buka nama hanya bila ada dasar yang sah dan memang perlu; bawaannya cukup nomor peserta.';
   }
 
   function renderAnnounce(l) {
@@ -790,6 +804,7 @@
       buat('h3', { class: 'fail' }, `Tidak lolos (${g.tidak.length} peserta)`), rows(g.tidak, o.tampilkanNama),
       o.tindak ? [buat('h3', null, 'Tindak lanjut'), buat('p', { class: 'pre' }, o.tindak)] : null,
       buat('p', { class: 'sub' }, 'Keputusan panitia seleksi bersifat final.'));
+    peringatanNama(o);
     const w = $('ann-warn');
     w.hidden = !g.belum.length;
     if (g.belum.length) w.textContent = `${g.belum.length} peserta belum diputuskan pada tahap ini dan belum masuk pengumuman. Lengkapi di tab Tahapan.`;
@@ -979,7 +994,7 @@
     if (!box) return;
     const t = TL.keTeks(wz.draft, labelLevel);
     pasang(box, html`<h3>Persyaratan</h3><p class="pre">${t.persyaratan || 'Belum ada.'}</p><h3>Deskripsi</h3><p class="pre">${t.deskripsi || 'Belum ada.'}</p>`);
-    const w = $('wz-warn'), semua = `${t.persyaratan}\n${t.deskripsi}`, hit = S.findProtected(semua.replace('penyandang disabilitas', ''));
+    const w = $('wz-warn'), semua = `${wz.posisi}\n${t.persyaratan}\n${t.deskripsi}`, hit = S.findProtected(semua.replace('penyandang disabilitas', ''));
     w.hidden = !hit;
     if (hit) w.textContent = `Draf memuat "${hit}". Menyaring pelamar berdasarkan ciri pribadi berisiko diskriminatif, kecuali memang disyaratkan pekerjaannya.`;
   }
