@@ -25,7 +25,8 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    // Origin github.io dipakai bersama aplikasi lain: hapus hanya simpanan lama milik aplikasi ini (awalan lowongan-kerja-)
+    for (const k of await caches.keys()) if (k.startsWith('lowongan-kerja-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
