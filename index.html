@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-aplikasi="lowongan-kerja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,8 @@
 <meta name="referrer" content="strict-origin">
 <meta name="description" content="Lihat lowongan kerja, kirim lamaran, dan cek hasil seleksi Anda.">
 <title>Lowongan Kerja</title>
+<script src="vendor/desain/tema.js" data-kunci="lowongan-kerja:tema"></script>
+<link rel="stylesheet" href="vendor/desain/desain.min.css" media="screen">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="ikon-192.png" type="image/png">
 <!-- Sambungan ke server Firebase dibuka lebih awal. SDK tidak di-preload di sini agar judul halaman tampil lebih dulu. -->
@@ -15,6 +17,7 @@
 <link rel="preconnect" href="https://www.google.com" crossorigin>
 </head>
 <body class="situs">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-matahari" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-bulan" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol></svg>
 <a class="skip" href="#app">Langsung ke isi</a>
 <header class="top">
   <div class="top-in">
@@ -22,6 +25,7 @@
     <nav class="inline" aria-label="Menu utama">
       <a class="linkbtn" href="#/">Lowongan</a>
       <a class="linkbtn" href="#/cek">Cek hasil</a>
+      <button type="button" class="tema-btn" data-tema-tombol aria-pressed="false" aria-label="Tema gelap" title="Ganti tema (Alt+Shift+T)"><svg class="ikon" aria-hidden="true"><use href="#i-bulan"/></svg></button>
     </nav>
   </div>
 </header>

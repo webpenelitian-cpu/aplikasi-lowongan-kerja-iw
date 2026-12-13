@@ -256,7 +256,7 @@
     return buat('form', { id: 'survei', class: 'hasil-tindak', novalidate: true },
       buat('h2', null, 'Bagaimana pengalaman Anda?'),
       buat('p', { class: 'hint' }, 'Opsional. Jawaban Anda tidak memengaruhi hasil seleksi, dan tim HR melihatnya tanpa nama atau nomor peserta.'),
-      buat('fieldset', { class: 'nilai' }, buat('legend', null, 'Nilai proses seleksi ini'),
+      buat('fieldset', { class: 'nilai-seleksi' }, buat('legend', null, 'Nilai proses seleksi ini'),
         buat('div', { class: 'nilai-isi' }, [1, 2, 3, 4, 5].map(n => buat('label', null, buat('input', { type: 'radio', name: 's-nilai', value: n }), buat('span', null, n)))),
         buat('span', { class: 'hint' }, '1 sangat kurang, 5 sangat baik')),
       buat('div', { class: 'field' }, buat('label', { for: 's-jelas' }, 'Apakah informasi tiap tahap jelas?'),
@@ -338,7 +338,7 @@
     return tampil.map((nama, i) => {
       const s = (x.riwayat[i] || {}).status;
       const k = s === 'lolos' || s === 'tidak' ? s : i === x.n && h.status !== 'tidak' ? 'kini' : 'nanti';
-      return buat('li', { 'data-s': k }, buat('span', { class: 'nama' }, nama), buat('span', { class: 'ket' }, LABEL_LANGKAH[k]));
+      return buat('li', { 'data-s': k }, buat('span', { class: 'nama-langkah' }, nama), buat('span', { class: 'ket-langkah' }, LABEL_LANGKAH[k]));
     });
   }
 
@@ -360,7 +360,7 @@
     const survei = h.lowonganId && h.status !== 'proses' && !sudahSurvei(h.lowonganId);
     return buat('section', { class: 'hasil', tabindex: '-1' },
       buat('header', { class: 'hasil-top' }, buat('p', { class: 'eyebrow' }, 'Hasil seleksi'), buat('h1', null, h.posisi), buat('p', { class: 'note' }, catatanHasil(h))),
-      buat('div', { class: 'hasil-status', 'data-s': jenisHasil(h.status) }, buat('span', { class: 'ikon', 'aria-hidden': 'true' }),
+      buat('div', { class: 'hasil-status', 'data-s': jenisHasil(h.status) }, buat('span', { class: 'hasil-ikon', 'aria-hidden': 'true' }),
         buat('div', null, buat('h2', null, kepala[0]), kepala[1] ? buat('p', null, kepala[1]) : null)),
       h.pesan ? buat('div', { class: 'hasil-tindak' }, buat('h2', null, 'Tindak lanjut'), buat('p', { class: 'pre' }, tautan(h.pesan))) : null,
       alurHasilEl(h, x),

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-aplikasi="lowongan-kerja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,8 @@
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex">
 <title>Lowongan Kerja HR</title>
+<script src="vendor/desain/tema.js" data-kunci="lowongan-kerja:tema"></script>
+<link rel="stylesheet" href="vendor/desain/desain.min.css" media="screen">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="ikon-192.png" type="image/png">
 <!-- SDK Firebase diunduh sejak awal dan bersamaan, bukan berantai setelah skrip aplikasi berjalan -->
@@ -22,6 +24,7 @@
 <meta name="theme-color" content="#0b3558">
 </head>
 <body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-matahari" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-bulan" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol></svg>
 <a class="skip noprint" href="#app">Langsung ke isi</a>
 <header class="top noprint">
   <div class="top-in">
@@ -32,6 +35,7 @@
       <button type="button" data-act="backup">Cadangkan data</button>
       <button type="button" id="btn-restore" data-act="restore">Pulihkan data</button>
       <button type="button" id="btn-logout" data-act="logout" hidden>Keluar</button>
+      <button type="button" class="tema-btn" data-tema-tombol aria-pressed="false" aria-label="Tema gelap" title="Ganti tema (Alt+Shift+T)"><svg class="ikon" aria-hidden="true"><use href="#i-bulan"/></svg></button>
       <input id="restore-file" type="file" accept=".json" hidden>
     </div>
   </div>

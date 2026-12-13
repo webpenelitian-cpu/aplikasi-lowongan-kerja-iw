@@ -820,7 +820,7 @@
           buat('span', { class: `badge b-${s}` }, s === 'lolos' ? 'Lolos' : 'Tidak lolos'),
           buat('div', { class: 'field pesan-isi' }, buat('label', { for: `m-${k.id}` }, `Isi pesan untuk ${namaOf(k) ?? ''}`),
             buat('textarea', { id: `m-${k.id}`, rows: 16, 'data-pesan': k.id, 'data-s': s }, isiBlok(pesanUntuk(k, l, tahap, s, o)))),
-          buat('div', { class: 'aksi' }, tombol({ 'data-act': 'copy-msg', 'data-f': 'wa' }, 'Salin untuk WhatsApp'), tombol({ 'data-act': 'copy-msg', 'data-f': 'email' }, 'Salin untuk email'),
+          buat('div', { class: 'aksi-orang' }, tombol({ 'data-act': 'copy-msg', 'data-f': 'wa' }, 'Salin untuk WhatsApp'), tombol({ 'data-act': 'copy-msg', 'data-f': 'email' }, 'Salin untuk email'),
             tombol({ 'data-act': 'reset-msg', hidden: (o.pesan || {})[`${k.id}_${s}`] === undefined }, 'Kembalikan teks otomatis')));
       })) : buat('p', { class: 'note' }, 'Belum ada peserta yang diputuskan pada tahap ini.'));
   }
