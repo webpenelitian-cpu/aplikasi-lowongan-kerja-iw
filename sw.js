@@ -1,6 +1,6 @@
 // Service worker: menyimpan tampilan aplikasi agar tetap terbuka saat internet putus.
 // Data pelamar tidak pernah disimpan di sini; permintaan ke Firebase selalu langsung ke server.
-const CACHE = 'lowongan-kerja-v3'; // v2: font Inter dilepas; simpanan lama (berisi woff2) dihapus saat aktif. v3: paket desain Lapis Tenang (vendor/desain)
+const CACHE = 'lowongan-kerja-v4'; // v4: desain TURUNAN (P-0211), simpanan lama berisi desain.min.css penuh dibuang. v2: font Inter dilepas; simpanan lama (berisi woff2) dihapus saat aktif. v3: paket desain Lapis Tenang (vendor/desain)
 const INTI = ['./', 'index.html', 'hr.html', 'style.css', 'app.js', 'portal.js', 'baca-cv.js', 'cloud.js', 'firebase-config.js', 'rekrutmen.js', 'screening.js', 'templat-lowongan.js', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'vendor/desain/desain.min.css', 'vendor/desain/tema.js'];
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LUAR = [
